@@ -59,6 +59,15 @@ jobs:
           echo "Gradle project folder: $DIR"
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
+      # gradle.properties may point to a Windows-only JDK (C:\\Program Files\\Android Studio\\jbr),
+      # which does not exist on the GitHub runner. Drop it so the runner's JDK 17 is used.
+      - name: Remove Windows-only Java path
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          sed -i '/^[[:space:]]*org\.gradle\.java\.home[[:space:]]*=/d' gradle.properties
+          echo "--- gradle.properties after cleanup:"
+          grep -n "java.home" gradle.properties || echo "no java.home line left"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
